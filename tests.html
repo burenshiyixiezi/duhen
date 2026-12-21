@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>读痕网页版 · 逻辑测试</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 32px 16px 64px;
+            background: #f6f1e7;
+            color: #26332c;
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+        main { max-width: 880px; margin: 0 auto; }
+        header { margin-bottom: 20px; }
+        h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; }
+        .sub { margin: 0; color: #6b6a5f; font-size: 14px; }
+        .summary {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: #2f5d50;
+            color: #fffdf8;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .summary.fail { background: #b23a2e; }
+        .group {
+            margin-top: 18px;
+            padding: 18px 20px 8px;
+            border-radius: 14px;
+            background: #fffdf8;
+            box-shadow: 0 2px 10px rgba(60, 50, 30, 0.06);
+        }
+        .group h2 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #2f5d50;
+        }
+        .group h2 span { font-size: 13px; font-weight: 500; color: #6b6a5f; }
+        .group h2 span.bad { color: #b23a2e; }
+        .case {
+            display: flex;
+            gap: 10px;
+            padding: 7px 0;
+            border-top: 1px dashed #e8e0ce;
+            font-size: 14px;
+        }
+        .mark { flex: none; width: 18px; font-weight: 700; }
+        .case.pass .mark { color: #3d8b5f; }
+        .case.fail .mark { color: #b23a2e; }
+        .case .body { min-width: 0; }
+        .case .title { word-break: break-word; }
+        .case .detail {
+            margin-top: 4px;
+            color: #b23a2e;
+            font-size: 13px;
+            font-family: Consolas, Menlo, monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .hint {
+            margin-top: 20px;
+            color: #6b6a5f;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>逻辑测试</h1>
+        <p class="sub">验证 <code>js/date.js</code> 与 <code>js/reading.js</code>：日期区间、翻页、校验、筛选排序、汇总、导出列。</p>
+        <div id="summary" class="summary">正在运行……</div>
+    </header>
+    <div id="groups"></div>
+    <p class="hint">改完实现后刷新本页（Live Server 会自动刷新）；全部变绿就说明这一步通过。</p>
+</main>
+
+<script type="module">
+import * as D from './js/date.js';
+import * as R from './js/reading.js';
+
+// ---------- 极简测试框架 ----------
+const groups = [];
+let current = null;
+
+function group(title, fn) {
+    current = { title, cases: [] };
+    groups.push(current);
+    fn();
+    current = null;
+}
+
+function test(title, fn) {
+    const item = { title, pass: true, detail: '' };
+    try {
+        fn();
+    } catch (error) {
+        item.pass = false;
+        item.detail = error && error.message ? error.message : String(error);
+    }
+    current.cases.push(item);
+}
+
+function show(value) {
+    if (typeof value === 'string') return JSON.stringify(value);
+    return JSON.stringify(value);
+}
+
+function equal(actual, expected, hint) {
+    if (actual !== expected) {
+        throw new Error((hint ? hint + '：' : '') + '期望 ' + show(expected) + '，实际 ' + show(actual));
+    }
+}
+
+function deepEqual(actual, expected, hint) {
+    const a = JSON.stringify(actual);
+    const b = JSON.stringify(expected);
+    if (a !== b) {
+        throw new Error((hint ? hint + '：' : '') + '期望 ' + b + '，实际 ' + a);
+    }
+}
+
+// ---------- 日期区间 ----------
+group('日 / 周 / 月 / 年区间', () => {
+    test('日：起止都是当天，标题带星期', () => {
+        const r = D.getRange('day', '2026-12-21');
+        equal(r.start, '2026-12-21');
+        equal(r.end, '2026-12-21');
+        equal(r.label, '2026年12月21日 周一');
+        equal(r.fileKey, '2026-12-21');
+    });
+
+    test('周：周一当天锚点 → 周一到周日', () => {
+        const r = D.getRange('week', '2026-12-21');
+        equal(r.start, '2026-12-21');
+        equal(r.end, '2026-12-27');
+        equal(r.label, '2026年12月21日 - 27日');
+        equal(r.shortLabel, '12月21日-27日');
+    });
+
+    test('周：周四、周日锚点都落在同一周', () => {
+        equal(D.getRange('week', '2026-12-24').start, '2026-12-21');
+        equal(D.getRange('week', '2026-12-24').end, '2026-12-27');
+        equal(D.getRange('week', '2026-12-27').start, '2026-12-21');
+        equal(D.getRange('week', '2026-12-27').end, '2026-12-27');
+    });
+
+    test('周跨月：11-30（周一）到 12-06（周日）', () => {
+        const r = D.getRange('week', '2026-12-02');
+        equal(r.start, '2026-11-30');
+        equal(r.end, '2026-12-06');
+        equal(r.label, '2026年11月30日 - 12月6日');
+        equal(r.shortLabel, '11月30日-12月6日');
+    });
+
+    test('周跨年：2026-12-28 到 2027-01-03', () => {
+        const r = D.getRange('week', '2026-12-31');
+        equal(r.start, '2026-12-28');
+        equal(r.end, '2027-01-03');
+        equal(r.label, '2026年12月28日 - 2027年1月3日');
+        equal(r.fileKey, '2026-12-28_2027-01-03');
+    });
+
+    test('月：月初到月末', () => {
+        const r = D.getRange('month', '2026-12-21');
+        equal(r.start, '2026-12-01');
+        equal(r.end, '2026-12-31');
+        equal(r.label, '2026年12月');
+        equal(r.shortLabel, '2026-12');
+        equal(r.fileKey, '2026-12');
+    });
+
+    test('月：闰年 2 月有 29 天', () => {
+        const r = D.getRange('month', '2028-02-10');
+        equal(r.start, '2028-02-01');
+        equal(r.end, '2028-02-29');
+    });
+
+    test('月：平年 2 月只有 28 天', () => {
+        const r = D.getRange('month', '2026-02-10');
+        equal(r.start, '2026-02-01');
+        equal(r.end, '2026-02-28');
+    });
+
+    test('年：1 月 1 日到 12 月 31 日', () => {
+        const r = D.getRange('year', '2026-12-21');
+        equal(r.start, '2026-01-01');
+        equal(r.end, '2026-12-31');
+        equal(r.label, '2026年');
+        equal(r.fileKey, '2026');
+    });
+});
+
+// ---------- 翻页 ----------
+group('前后翻页 shiftAnchor', () => {
+    test('日：跨年往后一天', () => {
+        equal(D.shiftAnchor('day', '2026-12-31', 1), '2027-01-01');
+    });
+
+    test('日：跨年往前一天', () => {
+        equal(D.shiftAnchor('day', '2026-01-01', -1), '2025-12-31');
+    });
+
+    test('周：往后一周', () => {
+        equal(D.shiftAnchor('week', '2026-12-31', 1), '2027-01-07');
+    });
+
+    test('周：往前一周', () => {
+        equal(D.shiftAnchor('week', '2026-12-21', -1), '2026-12-14');
+    });
+
+    test('月：1 月 31 日往后落到 2 月 28 日', () => {
+        equal(D.shiftAnchor('month', '2026-01-31', 1), '2026-02-28');
+    });
+
+    test('月：3 月 31 日往后落到 4 月 30 日', () => {
+        equal(D.shiftAnchor('month', '2026-03-31', 1), '2026-04-30');
+    });
+
+    test('月：1 月 15 日往前跨年到 2025-12-15', () => {
+        equal(D.shiftAnchor('month', '2026-01-15', -1), '2025-12-15');
+    });
+
+    test('月：往前一年零一个月到 2024-12-15', () => {
+        equal(D.shiftAnchor('month', '2026-01-15', -13), '2024-12-15');
+    });
+
+    test('年：闰日 2028-02-29 往后一年落到 2029-02-28', () => {
+        equal(D.shiftAnchor('year', '2028-02-29', 1), '2029-02-28');
+    });
+
+    test('年：往前一年', () => {
+        equal(D.shiftAnchor('year', '2026-12-21', -1), '2025-12-21');
+    });
+});
+
+// ---------- 日期校验与格式化 ----------
+group('日期校验与格式化', () => {
+    test('合法日期通过', () => {
+        equal(D.isValidDateString('2026-12-21'), true);
+        equal(D.isValidDateString('2028-02-29'), true);
+    });
+
+    test('不存在的日期不通过', () => {
+        equal(D.isValidDateString('2026-02-30'), false);
+        equal(D.isValidDateString('2026-13-01'), false);
+    });
+
+    test('格式不对不通过', () => {
+        equal(D.isValidDateString('2026-2-3'), false);
+        equal(D.isValidDateString(''), false);
+        equal(D.isValidDateString('abc'), false);
+    });
+
+    test('展示日期：12月21日', () => {
+        equal(D.formatDisplayDate('2026-12-21'), '12月21日');
+        equal(D.formatDisplayDate('bad'), '');
+    });
+
+    test('addDays 跨年加一天', () => {
+        const base = D.parseDate('2026-12-31');
+        equal(D.formatDate(D.addDays(base, 1)), '2027-01-01');
+    });
+
+    test('withinRange 闭区间', () => {
+        equal(D.withinRange('2026-12-21', '2026-12-21', '2026-12-27'), true);
+        equal(D.withinRange('2026-12-27', '2026-12-21', '2026-12-27'), true);
+        equal(D.withinRange('2026-12-28', '2026-12-21', '2026-12-27'), false);
+    });
+});
+
+// ---------- 筛选、排序、汇总 ----------
+const records = [
+    { id: 1, book_title: 'A', book_type: '同人文', orientation: 'bl', progress: '完结读完', rating: '神文', comment: 'x', read_date: '2026-12-21' },
+    { id: 2, book_title: 'B', book_type: '小说', orientation: 'bg', progress: '连载追更', rating: '推荐', comment: '', read_date: '2026-12-20' },
+    { id: 3, book_title: 'C', book_type: '小说', orientation: '无cp', progress: '完结读完', rating: '一般', comment: '', read_date: '2026-11-30' },
+    { id: 4, book_title: 'D', book_type: '小说', orientation: 'gl', progress: '完结弃文', rating: '差评', comment: '', read_date: '2025-12-21' },
+    { id: 5, book_title: 'E', book_type: '同人文', orientation: 'gb', progress: '连载弃文', rating: '极差', comment: 'y', read_date: '2026-12-21' },
+    { id: 9, book_title: 'F', book_type: '小说', orientation: 'bg', progress: '完结读完', rating: '推荐', comment: '', read_date: '2026-12-21' },
+    { id: 7, book_title: '无日期', book_type: '小说', orientation: 'bg', progress: '完结读完', rating: '一般', comment: '', read_date: '' },
+].map(R.decorateRecord);
+
+group('筛选、排序、汇总', () => {
+    test('日筛选：2026-12-21 命中 3 条（无日期的记录被忽略）', () => {
+        const result = R.filterRecords(records, 'day', '2026-12-21', 'all');
+        deepEqual(result.list.map((x) => x.id), [9, 5, 1]);
+    });
+
+    test('同日多条按 id 倒序：9 → 5 → 1', () => {
+        const result = R.filterRecords(records, 'day', '2026-12-21', 'all');
+        equal(result.list[0].book_title, 'F');
+        equal(result.list[1].book_title, 'E');
+        equal(result.list[2].book_title, 'A');
+    });
+
+    test('周筛选：2026-12-21 是周一，这一周只命中 12-21 的 3 条（12-20 是上周日，不算）', () => {
+        const result = R.filterRecords(records, 'week', '2026-12-21', 'all');
+        deepEqual(result.list.map((x) => x.id), [9, 5, 1]);
+        equal(result.range.start, '2026-12-21');
+        equal(result.range.end, '2026-12-27');
+    });
+
+    test('周筛选：2026-12-20 属于上一周，只命中 12-20 那 1 条', () => {
+        const result = R.filterRecords(records, 'week', '2026-12-20', 'all');
+        deepEqual(result.list.map((x) => x.id), [2]);
+        equal(result.range.start, '2026-12-14');
+    });
+
+    test('月筛选：2026-12 命中 4 条，11-30 不在其中', () => {
+        const result = R.filterRecords(records, 'month', '2026-12-21', 'all');
+        deepEqual(result.list.map((x) => x.id), [9, 5, 1, 2]);
+    });
+
+    test('年筛选：2026 年命中 5 条（不含 2025 的记录）', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21', 'all');
+        deepEqual(result.list.map((x) => x.id), [9, 5, 1, 2, 3]);
+    });
+
+    test('年筛选：2025 年只有 1 条', () => {
+        const result = R.filterRecords(records, 'year', '2025-12-21', 'all');
+        deepEqual(result.list.map((x) => x.id), [4]);
+    });
+
+    test('状态筛选：完结读完', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21', '完结读完');
+        deepEqual(result.list.map((x) => x.id), [9, 1, 3]);
+    });
+
+    test('状态筛选：连载弃文', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21', '连载弃文');
+        deepEqual(result.list.map((x) => x.id), [5]);
+    });
+
+    test('不传筛选条件等同于全部', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21');
+        deepEqual(result.list.map((x) => x.id), [9, 5, 1, 2, 3]);
+    });
+
+    test('筛选不改动传入数组的顺序', () => {
+        equal(records[0].id, 1);
+        equal(records[1].id, 2);
+    });
+
+    test('汇总：总数 / 读完 / 追更 / 已弃', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21', 'all');
+        deepEqual(R.summarize(result.list), { total: 5, finished: 3, following: 1, abandoned: 1 });
+    });
+
+    test('空列表汇总全为 0', () => {
+        deepEqual(R.summarize([]), { total: 0, finished: 0, following: 0, abandoned: 0 });
+    });
+});
+
+// ---------- 展示字段与导出 ----------
+group('展示字段与导出列', () => {
+    test('性向展示文案：无cp → 无CP', () => {
+        equal(R.decorateRecord(records[2]).orientationLabel, '无CP');
+        equal(R.ORIENTATION_LABELS['无cp'], '无CP');
+    });
+
+    test('未知性向原样返回，缺失字段补空串', () => {
+        const row = R.decorateRecord({ id: 10, orientation: 'other', read_date: '2026-12-21' });
+        equal(row.orientationLabel, 'other');
+        equal(row.book_title, '');
+        equal(row.comment, '');
+        equal(row.progressTone, 'plain');
+        equal(row.ratingTone, 'plain');
+    });
+
+    test('已知进度与评价的色调', () => {
+        equal(R.decorateRecord(records[0]).progressTone, 'done');
+        equal(R.decorateRecord(records[0]).ratingTone, 'god');
+        equal(R.decorateRecord(records[1]).progressTone, 'follow');
+        equal(R.decorateRecord(records[3]).progressTone, 'quit');
+        equal(R.decorateRecord(records[4]).progressTone, 'drop');
+        equal(R.decorateRecord(records[4]).ratingTone, 'worst');
+    });
+
+    test('导出列共 8 列且顺序正确', () => {
+        deepEqual(R.EXPORT_COLUMNS.map((col) => col.header), ['序号', '书名', '类型', '性向', '进度', '评价', '有话要说', '记录日期']);
+    });
+
+    test('导出行的第一行：序号从 1 开始、性向用展示文案', () => {
+        const result = R.filterRecords(records, 'year', '2026-12-21', 'all');
+        const rows = R.buildExportRows(result.list);
+        deepEqual(rows[0], [1, 'F', '小说', 'BG', '完结读完', '推荐', '', '2026-12-21']);
+        deepEqual(rows[1], [2, 'E', '同人文', 'GB', '连载弃文', '极差', 'y', '2026-12-21']);
+        equal(rows.length, 5);
+    });
+
+    test('空列表导出空数组', () => {
+        deepEqual(R.buildExportRows([]), []);
+    });
+
+    test('下拉常量：状态筛选 5 项、评价 5 项、类型 2 项', () => {
+        equal(R.PROGRESS_FILTERS.length, 5);
+        deepEqual(R.PROGRESS_FILTERS[0], { value: 'all', label: '全部状态' });
+        equal(R.RATING_CHOICES.length, 5);
+        equal(R.RATING_CHOICES[0].tone, 'god');
+        deepEqual(R.BOOK_TYPES, ['同人文', '小说']);
+        equal(R.COMMENT_MAX_LENGTH, 1000);
+        equal(R.PROGRESS_OPTIONS.length, 4);
+        equal(R.ORIENTATIONS.length, 5);
+    });
+});
+
+// ---------- 渲染结果 ----------
+const groupsEl = document.getElementById('groups');
+const summaryEl = document.getElementById('summary');
+let total = 0;
+let passed = 0;
+
+groups.forEach((section) => {
+    const passedHere = section.cases.filter((item) => item.pass).length;
+    total += section.cases.length;
+    passed += passedHere;
+
+    const wrap = document.createElement('section');
+    wrap.className = 'group';
+
+    const title = document.createElement('h2');
+    title.textContent = section.title;
+    const badge = document.createElement('span');
+    badge.textContent = passedHere + ' / ' + section.cases.length;
+    if (passedHere !== section.cases.length) badge.className = 'bad';
+    title.appendChild(badge);
+    wrap.appendChild(title);
+
+    section.cases.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'case ' + (item.pass ? 'pass' : 'fail');
+
+        const mark = document.createElement('div');
+        mark.className = 'mark';
+        mark.textContent = item.pass ? '✓' : '✗';
+
+        const body = document.createElement('div');
+        body.className = 'body';
+        const name = document.createElement('div');
+        name.className = 'title';
+        name.textContent = item.title;
+        body.appendChild(name);
+        if (!item.pass && item.detail) {
+            const detail = document.createElement('div');
+            detail.className = 'detail';
+            detail.textContent = item.detail;
+            body.appendChild(detail);
+        }
+
+        row.appendChild(mark);
+        row.appendChild(body);
+        wrap.appendChild(row);
+    });
+    groupsEl.appendChild(wrap);
+});
+
+const failed = total - passed;
+summaryEl.textContent = failed === 0
+    ? '全部通过 ' + passed + ' / ' + total
+    : '通过 ' + passed + ' / ' + total + '，失败 ' + failed + ' 项';
+if (failed > 0) summaryEl.className = 'summary fail';
+document.title = (failed === 0 ? '✓ ' : '✗ ') + passed + '/' + total + ' · 读痕网页版逻辑测试';
+window.__TEST_RESULT__ = { total, passed, failed };
+</script>
+</body>
+</html>

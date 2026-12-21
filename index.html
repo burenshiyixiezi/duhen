@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f1e7">
+    <meta name="description" content="读痕：随手记录读过的每一本书，按日、周、月、年度统计，筛选后一键导出 Excel。纯本地运行，数据存在浏览器里。">
+    <title>读痕 · 读书记录与统计</title>
+    <link rel="icon" href="assets/icon.png">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-paper">
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <img class="brand-icon" src="assets/icon.png" alt="" width="36" height="36">
+            <span class="brand-name">读痕</span>
+        </div>
+        <div class="theme-dots" id="themeDots" role="group" aria-label="切换配色">
+            <button type="button" class="theme-dot dot-paper" data-theme="paper" title="暖纸" aria-label="暖纸配色" aria-pressed="true"></button>
+            <button type="button" class="theme-dot dot-pink" data-theme="pink" title="浅粉" aria-label="浅粉配色" aria-pressed="false"></button>
+            <button type="button" class="theme-dot dot-green" data-theme="green" title="浅绿" aria-label="浅绿配色" aria-pressed="false"></button>
+            <button type="button" class="theme-dot dot-blue" data-theme="blue" title="浅蓝" aria-label="浅蓝配色" aria-pressed="false"></button>
+        </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="页面切换">
+        <button type="button" class="tab tab-on" data-view="record" role="tab" aria-selected="true">记录</button>
+        <button type="button" class="tab" data-view="stats" role="tab" aria-selected="false">统计</button>
+        <button type="button" class="tab" data-view="me" role="tab" aria-selected="false">我的</button>
+    </nav>
+</header>
+
+<main class="shell">
+    <noscript>
+        <div class="card notice-card">需要开启 JavaScript 才能使用读痕。</div>
+    </noscript>
+
+    <div class="card notice-card" id="fileTip" hidden>
+        浏览器拦截了模块脚本（通常是直接双击本地文件打开导致的）。请在项目目录运行
+        <code>python -m http.server 8000</code>，再访问 <code>http://localhost:8000/</code>；
+        或使用 VS Code 的 Live Server 打开。
+    </div>
+
+    <!-- ===================== 记录 ===================== -->
+    <section class="view" id="view-record" role="tabpanel" aria-label="记录">
+        <div class="hero">
+            <span class="hero-kicker">READING NOTE</span>
+            <h1 class="hero-title">记一笔</h1>
+            <p class="hero-sub">你的读痕记录会保存在本机浏览器里，换设备前记得导出备份。</p>
+        </div>
+
+        <div class="edit-banner" id="editBanner" hidden>
+            <span id="editText">正在编辑这条记录</span>
+            <button type="button" class="link-btn" id="cancelEditBtn">取消编辑</button>
+        </div>
+
+        <form class="card form-card" id="recordForm" novalidate>
+            <div class="field">
+                <label class="field-label" for="bookTitle">书名</label>
+                <input class="text-input" id="bookTitle" name="book_title" type="text" maxlength="60" placeholder="例如：一本读过的书" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <span class="field-label">类型</span>
+                <div class="chip-row" id="typeChips" role="radiogroup" aria-label="类型"></div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">性向</span>
+                <div class="chip-row" id="orientationChips" role="radiogroup" aria-label="性向"></div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">进度</span>
+                <div class="chip-row" id="progressChips" role="radiogroup" aria-label="进度"></div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">评价</span>
+                <div class="chip-row" id="ratingChips" role="radiogroup" aria-label="评价"></div>
+            </div>
+
+            <div class="field">
+                <label class="field-label" for="readDate">记录日期</label>
+                <input class="text-input date-input" id="readDate" name="read_date" type="date">
+            </div>
+
+            <div class="field">
+                <div class="field-head">
+                    <label class="field-label" for="comment">有话要说</label>
+                    <span class="counter"><span id="commentCount">0</span> / 1000</span>
+                </div>
+                <textarea class="comment-box" id="comment" name="comment" rows="2" maxlength="1000" placeholder="写点读后感、吐槽或安利…"></textarea>
+            </div>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+            <button type="submit" class="primary-btn" id="submitBtn">保存记录</button>
+            <button type="button" class="ghost-btn danger delete-btn" id="deleteBtn" hidden>删除这条记录</button>
+        </form>
+    </section>
+
+    <!-- ===================== 统计 ===================== -->
+    <section class="view" id="view-stats" role="tabpanel" aria-label="统计" hidden>
+        <div class="hero">
+            <span class="hero-kicker">READING STATS</span>
+            <h1 class="hero-title">阅读统计</h1>
+            <p class="hero-sub">按时间回看你的阅读足迹</p>
+        </div>
+
+        <div class="panel">
+            <div class="seg" id="periodSeg" role="group" aria-label="统计周期">
+                <button type="button" class="seg-item seg-on" data-period="day" aria-pressed="true">日</button>
+                <button type="button" class="seg-item" data-period="week" aria-pressed="false">周</button>
+                <button type="button" class="seg-item" data-period="month" aria-pressed="false">月</button>
+                <button type="button" class="seg-item" data-period="year" aria-pressed="false">年度</button>
+            </div>
+
+            <div class="range-nav">
+                <button type="button" class="range-arrow" id="prevBtn" aria-label="上一周期">‹</button>
+                <div class="range-label" id="rangeLabel">&nbsp;</div>
+                <button type="button" class="range-arrow" id="nextBtn" aria-label="下一周期">›</button>
+            </div>
+            <button type="button" class="nav-today" id="todayBtn">回到今天</button>
+
+            <div class="summary">
+                <div class="summary-cell"><strong id="sumTotal">0</strong><span>总记录</span></div>
+                <div class="summary-cell"><strong id="sumFinished">0</strong><span>已读完</span></div>
+                <div class="summary-cell"><strong id="sumFollowing">0</strong><span>追更中</span></div>
+                <div class="summary-cell"><strong id="sumAbandoned">0</strong><span>已弃</span></div>
+            </div>
+        </div>
+
+        <div class="filter-row" id="filterRow" role="group" aria-label="按状态筛选"></div>
+
+        <div class="toolbar">
+            <span class="count-text" id="countText">共 0 条</span>
+            <button type="button" class="export-btn" id="exportBtn">导出 Excel</button>
+        </div>
+
+        <div class="list" id="recordList"></div>
+
+        <div class="state-card" id="emptyState" hidden>
+            <p class="state-title">这段时间还没有记录</p>
+            <p class="state-text">换个周期看看，或者点右下角的 + 记一笔。</p>
+        </div>
+
+        <button type="button" class="fab" id="fab" aria-label="新增记录" title="新增记录">+</button>
+    </section>
+
+    <!-- ===================== 我的 ===================== -->
+    <section class="view" id="view-me" role="tabpanel" aria-label="我的" hidden>
+        <div class="hero">
+            <span class="hero-kicker">MY SHELF</span>
+            <h1 class="hero-title">我的</h1>
+            <p class="hero-sub">昵称和头像只保存在这台设备上，不需要登录</p>
+        </div>
+
+        <div class="card profile-card">
+            <div class="avatar">
+                <img id="avatarImg" alt="头像" hidden>
+                <span id="avatarFallback">读</span>
+            </div>
+            <div class="profile-info">
+                <p class="profile-name" id="profileName">还没有设置昵称</p>
+                <p class="profile-meta" id="profileMeta">书架里已有 0 本书</p>
+            </div>
+        </div>
+
+        <div class="card form-card">
+            <div class="field">
+                <span class="field-label">头像</span>
+                <div class="avatar-actions">
+                    <label class="ghost-btn small-btn" for="avatarInput">选择图片</label>
+                    <input id="avatarInput" type="file" accept="image/*" hidden>
+                    <span class="field-hint">会裁成方形缩略图保存在本机</span>
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label" for="nicknameInput">昵称</label>
+                <input class="text-input" id="nicknameInput" type="text" maxlength="30" placeholder="给自己起个名字" autocomplete="off">
+            </div>
+            <p class="form-error" id="profileError" role="alert" hidden></p>
+            <button type="button" class="primary-btn" id="saveProfileBtn">保存资料</button>
+        </div>
+
+        <div class="card data-card">
+            <h2 class="section-title">数据</h2>
+            <p class="data-text" id="dataText">共 0 条记录，保存在这台设备的浏览器里。</p>
+            <button type="button" class="ghost-btn" id="exportAllBtn">导出全部记录 Excel</button>
+            <button type="button" class="ghost-btn danger" id="clearAllBtn">清空全部记录</button>
+        </div>
+
+        <p class="local-note">数据只保存在这台设备的浏览器里，换设备或清除浏览器数据会丢失。记得定期导出备份。</p>
+    </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    // 直接双击本地文件打开时，ES Module 会被浏览器拦截；这里给出明确提示
+    window.setTimeout(function () {
+        if (!document.querySelector('#typeChips .chip')) {
+            var tip = document.getElementById('fileTip');
+            if (tip) tip.hidden = false;
+        }
+    }, 900);
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

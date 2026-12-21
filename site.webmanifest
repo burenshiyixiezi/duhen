@@ -1,0 +1,19 @@
+{
+  "name": "读痕 · 读书记录与统计",
+  "short_name": "读痕",
+  "description": "随手记录读过的每一本书，按日、周、月、年度统计，筛选后一键导出 Excel。数据保存在本机浏览器里。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
