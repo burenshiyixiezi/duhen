@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "记一笔",
+  "usingComponents": {
+    "theme-picker": "/components/theme-picker/theme-picker",
+    "bamboo-deco": "/components/bamboo-deco/bamboo-deco"
+  }
+}

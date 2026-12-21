@@ -1,0 +1,11 @@
+<view wx:if="{{theme === 'green'}}" class="bd-wrap" aria-hidden="true">
+    <view class="bd-cane"></view>
+    <view class="bd-twig bd-twig-a"></view>
+    <view class="bd-twig bd-twig-b"></view>
+    <view class="bd-leaf bd-leaf-1"></view>
+    <view class="bd-leaf bd-leaf-2"></view>
+    <view class="bd-leaf bd-leaf-3"></view>
+    <view class="bd-leaf bd-leaf-4"></view>
+    <view class="bd-leaf bd-leaf-5"></view>
+    <view class="bd-leaf bd-leaf-6"></view>
+</view>

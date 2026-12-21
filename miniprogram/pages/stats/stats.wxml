@@ -1,0 +1,114 @@
+<view class="page stats-page theme-{{theme}}">
+    <theme-picker theme="{{theme}}" bindchange="onThemeChange" />
+
+        <view class="hero">
+            <text class="hero-kicker">READING STATS</text>
+            <text class="hero-title">阅读统计</text>
+            <text class="hero-sub">按时间回看你的阅读足迹</text>
+            <bamboo-deco theme="{{theme}}" />
+        </view>
+
+        <view class="panel">
+            <view class="seg">
+                <view
+                    wx:for="{{periods}}"
+                    wx:key="key"
+                    class="seg-item {{period === item.key ? 'seg-on' : ''}}"
+                    data-key="{{item.key}}"
+                    bindtap="onPeriodTap"
+                >{{item.label}}</view>
+            </view>
+
+            <view class="navigator">
+                <view class="nav-btn" bindtap="onPrev">‹</view>
+                <view class="nav-center">
+                    <text class="nav-label">{{range.label}}</text>
+                    <text wx:if="{{showToday}}" class="nav-today" bindtap="onToday">回到今天</text>
+                </view>
+                <view class="nav-btn" bindtap="onNext">›</view>
+            </view>
+
+            <view class="summary">
+                <view class="summary-item">
+                    <text class="summary-num">{{summary.total}}</text>
+                    <text class="summary-label">记录</text>
+                </view>
+                <view class="summary-item">
+                    <text class="summary-num">{{summary.finished}}</text>
+                    <text class="summary-label">读完</text>
+                </view>
+                <view class="summary-item">
+                    <text class="summary-num">{{summary.following}}</text>
+                    <text class="summary-label">追更</text>
+                </view>
+                <view class="summary-item">
+                    <text class="summary-num">{{summary.abandoned}}</text>
+                    <text class="summary-label">弃文</text>
+                </view>
+            </view>
+        </view>
+
+        <scroll-view class="filter-scroll" scroll-x="{{true}}" show-scrollbar="{{false}}">
+            <view class="filter-row">
+                <view
+                    wx:for="{{progressFilters}}"
+                    wx:key="value"
+                    class="filter-chip {{progressFilter === item.value ? 'filter-on' : ''}}"
+                    data-value="{{item.value}}"
+                    bindtap="onFilterTap"
+                >{{item.label}}</view>
+            </view>
+        </scroll-view>
+
+        <view class="toolbar">
+            <text class="toolbar-count">共 {{list.length}} 条{{progressFilter === 'all' ? '' : ' · ' + progressFilter}}</text>
+            <button
+                class="export-btn"
+                loading="{{exporting}}"
+                disabled="{{list.length === 0 || exporting || loading}}"
+                bindtap="onExport"
+            >{{exporting ? '生成中' : '导出 Excel'}}</button>
+        </view>
+
+        <view wx:if="{{loading}}" class="state-card">
+            <view class="spinner"></view>
+            <text class="state-text">正在整理书架…</text>
+        </view>
+
+        <view wx:elif="{{loadError}}" class="state-card">
+            <text class="state-title">加载失败</text>
+            <text class="state-text">{{loadError}}</text>
+            <button class="primary-btn small" bindtap="onRetry">重新加载</button>
+        </view>
+
+        <view wx:elif="{{list.length === 0}}" class="state-card">
+            <text class="state-title">{{progressFilter === 'all' ? '这段时间还没有记录' : '没有符合这个状态的记录'}}</text>
+            <text class="state-text">换一个时间段或状态看看，也可以随手记下一本。</text>
+            <button class="primary-btn small" bindtap="onAddTap">去记一笔</button>
+        </view>
+
+        <view wx:else class="record-list">
+            <view
+                wx:for="{{list}}"
+                wx:key="id"
+                class="record-card"
+                data-id="{{item.id}}"
+                bindtap="onCardTap"
+            >
+                <view class="record-head">
+                    <text class="record-title">{{item.book_title}}</text>
+                    <text class="record-date">{{item.read_date}}</text>
+                </view>
+                <view class="tag-row">
+                    <text class="tag tag-type">{{item.book_type}}</text>
+                    <text class="tag tag-orient">{{item.orientationLabel}}</text>
+                    <text class="tag tone-{{item.progressTone}}">{{item.progress}}</text>
+                    <text class="tag tone-{{item.ratingTone}}">{{item.rating}}</text>
+                </view>
+                <text wx:if="{{item.comment}}" class="record-comment">{{item.comment}}</text>
+            </view>
+            <view class="list-end">点击任意一条，可编辑或删除</view>
+        </view>
+
+        <view class="fab" bindtap="onAddTap">+</view>
+</view>

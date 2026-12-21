@@ -1,0 +1,99 @@
+/* 浅绿 · 轻古风：标题区右侧的一枝墨竹（纯样式绘制，不使用图片） */
+.bd-wrap {
+    position: absolute;
+    top: 60rpx;
+    right: 22rpx;
+    width: 210rpx;
+    height: 236rpx;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 竹竿：竖生、带节，竿身两侧深中间亮 */
+.bd-cane {
+    position: absolute;
+    right: 46rpx;
+    bottom: 0;
+    width: 12rpx;
+    height: 228rpx;
+    border-radius: 8rpx;
+    transform-origin: bottom center;
+    transform: rotate(9deg);
+    background-image:
+        repeating-linear-gradient(to bottom, rgba(24, 70, 44, 0.5) 0, rgba(24, 70, 44, 0.5) 4rpx, transparent 4rpx, transparent 74rpx),
+        linear-gradient(to right, #3d7b4d 0%, #6fa972 30%, #9dcb9a 50%, #5c9a62 74%, #2f6a3e 100%);
+    opacity: 0.92;
+}
+
+/* 侧枝 */
+.bd-twig {
+    position: absolute;
+    width: 4rpx;
+    border-radius: 999rpx;
+    transform-origin: bottom center;
+    background: linear-gradient(to top, #3f7d4e, #74ad76);
+    opacity: 0.9;
+}
+
+.bd-twig-a {
+    right: 26rpx;
+    bottom: 148rpx;
+    height: 88rpx;
+    transform: rotate(-52deg);
+}
+
+.bd-twig-b {
+    right: 38rpx;
+    bottom: 76rpx;
+    height: 58rpx;
+    transform: rotate(48deg);
+}
+
+/* 竹叶：一头尖的柳叶形，中间一条浅色叶脉 */
+.bd-leaf {
+    position: absolute;
+    width: 76rpx;
+    height: 23rpx;
+    border-radius: 0 100% 0 100%;
+    transform-origin: 0 50%;
+    background-image:
+        linear-gradient(180deg, transparent 44%, rgba(238, 255, 240, 0.55) 50%, transparent 56%),
+        linear-gradient(118deg, #3f7f4f 0%, #77b47c 55%, #a8d4a3 100%);
+    opacity: 0.88;
+}
+
+.bd-leaf-1 {
+    left: 108rpx;
+    top: 33rpx;
+    transform: rotate(196deg) scale(0.92);
+}
+
+.bd-leaf-2 {
+    left: 108rpx;
+    top: 33rpx;
+    transform: rotate(-20deg) scale(0.88);
+}
+
+.bd-leaf-3 {
+    left: 108rpx;
+    top: 35rpx;
+    transform: rotate(58deg) scale(0.74);
+}
+
+.bd-leaf-4 {
+    left: 198rpx;
+    top: 118rpx;
+    transform: rotate(-60deg) scale(0.78);
+}
+
+.bd-leaf-5 {
+    left: 198rpx;
+    top: 122rpx;
+    transform: rotate(34deg) scale(0.72);
+}
+
+.bd-leaf-6 {
+    left: 188rpx;
+    top: 10rpx;
+    transform: rotate(-36deg) scale(0.68);
+}

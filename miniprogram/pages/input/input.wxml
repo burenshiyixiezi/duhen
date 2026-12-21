@@ -1,0 +1,136 @@
+<view class="page input-page theme-{{theme}}">
+    <theme-picker theme="{{theme}}" bindchange="onThemeChange" />
+
+        <view class="hero">
+            <text class="hero-kicker">{{editingId ? 'EDIT ENTRY' : 'NEW ENTRY'}}</text>
+            <text class="hero-title">{{editingId ? '编辑记录' : '记一笔'}}</text>
+            <text class="hero-sub">{{editingId ? '改完记得保存，也可以删除这条记录' : '把读完的故事，收进你的书架'}}</text>
+            <bamboo-deco theme="{{theme}}" />
+        </view>
+
+        <view wx:if="{{loadingRecord}}" class="card loading-box">
+            <view class="spinner"></view>
+            <text class="loading-text">正在读取记录…</text>
+        </view>
+
+        <block wx:else>
+            <view class="card form-card">
+                <view class="field">
+                    <text class="field-label">书名</text>
+                    <input
+                        class="text-input"
+                        type="text"
+                        placeholder="书名 / 文名"
+                        placeholder-class="input-ph"
+                        maxlength="{{titleMax}}"
+                        value="{{form.book_title}}"
+                        bindinput="onTitleInput"
+                    />
+                </view>
+
+                <view class="field">
+                    <text class="field-label">类型</text>
+                    <view class="chip-row">
+                        <view
+                            wx:for="{{bookTypes}}"
+                            wx:key="*this"
+                            class="chip {{form.book_type === item ? 'chip-on' : ''}}"
+                            data-value="{{item}}"
+                            bindtap="pickBookType"
+                        >{{item}}</view>
+                    </view>
+                </view>
+
+                <view class="field">
+                    <text class="field-label">性向</text>
+                    <view class="chip-row">
+                        <view
+                            wx:for="{{orientations}}"
+                            wx:key="value"
+                            class="chip {{form.orientation === item.value ? 'chip-on' : ''}}"
+                            data-value="{{item.value}}"
+                            bindtap="pickOrientation"
+                        >{{item.label}}</view>
+                    </view>
+                </view>
+
+                <view class="field">
+                    <text class="field-label">进度</text>
+                    <view class="chip-row">
+                        <view
+                            wx:for="{{progressOptions}}"
+                            wx:key="*this"
+                            class="chip {{form.progress === item ? 'chip-on' : ''}}"
+                            data-value="{{item}}"
+                            bindtap="pickProgress"
+                        >{{item}}</view>
+                    </view>
+                </view>
+
+                <view class="field">
+                    <text class="field-label">评价</text>
+                    <view class="chip-row">
+                        <view
+                            wx:for="{{ratingChoices}}"
+                            wx:key="value"
+                            class="chip rating-{{item.tone}} {{form.rating === item.value ? 'chip-on' : ''}}"
+                            data-value="{{item.value}}"
+                            bindtap="pickRating"
+                        >{{item.label}}</view>
+                    </view>
+                </view>
+
+                <view class="field">
+                    <text class="field-label">记录日期</text>
+                    <picker mode="date" value="{{form.read_date}}" end="{{today}}" bindchange="onDateChange">
+                        <view class="date-picker">
+                            <text class="date-value">{{form.read_date}}</text>
+                            <text class="date-arrow">▾</text>
+                        </view>
+                    </picker>
+                    <text class="field-hint">统计页面会按这个日期，把书归入日 / 周 / 月 / 年度</text>
+                </view>
+
+                <view class="field">
+                    <view class="field-head">
+                        <text class="field-label">有话要说</text>
+                        <text class="counter {{commentLength >= commentMax ? 'counter-full' : ''}}">{{commentLength}}/{{commentMax}}</text>
+                    </view>
+                    <textarea
+                        class="comment-box"
+                        placeholder="写下你的阅读感受，最多 1000 字…"
+                        placeholder-class="input-ph"
+                        maxlength="{{commentMax}}"
+                        auto-height="{{true}}"
+                        show-confirm-bar="{{false}}"
+                        value="{{form.comment}}"
+                        bindinput="onCommentInput"
+                    />
+                    <text class="field-hint">默认大小约能放下 50 字，输入时会自动增高，上限 1000 字</text>
+                </view>
+            </view>
+
+            <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+
+            <button
+                class="primary-btn submit-btn"
+                loading="{{saving}}"
+                disabled="{{saving || deleting}}"
+                bindtap="onSubmit"
+            >{{editingId ? '保存修改' : '保存记录'}}</button>
+
+            <block wx:if="{{editingId}}">
+                <button
+                    class="ghost-btn danger delete-btn"
+                    loading="{{deleting}}"
+                    disabled="{{deleting || saving}}"
+                    bindtap="onDelete"
+                >删除这条记录</button>
+                <view class="cancel-link" bindtap="onCancelEdit">取消编辑，新记一条</view>
+            </block>
+
+            <view wx:else class="foot-link" bindtap="onGoStats">
+                <text>保存后到「统计」按日 / 周 / 月 / 年度查看并导出 Excel</text>
+            </view>
+        </block>
+</view>

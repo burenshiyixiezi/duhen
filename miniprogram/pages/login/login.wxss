@@ -1,0 +1,286 @@
+.login-page {
+    padding-bottom: 120rpx;
+}
+
+/* 登录卡片 */
+.login-card {
+    padding: 32rpx;
+}
+
+.mode-tabs {
+    display: flex;
+    padding: 6rpx;
+    border-radius: 22rpx;
+    background: var(--soft);
+}
+
+.mode-tab {
+    flex: 1;
+    height: 72rpx;
+    border-radius: 18rpx;
+    color: var(--text-sub);
+    font-size: 28rpx;
+    line-height: 72rpx;
+    text-align: center;
+}
+
+.mode-on {
+    background: var(--card);
+    box-shadow: 0 4rpx 12rpx var(--shadow-card);
+    color: var(--accent-soft-text);
+    font-weight: 700;
+}
+
+.login-input {
+    margin-top: 28rpx;
+}
+
+.code-row {
+    display: flex;
+    align-items: center;
+    margin-top: 24rpx;
+}
+
+.code-input {
+    flex: 1;
+    width: auto;
+    margin-right: 16rpx;
+}
+
+.send-btn {
+    flex-shrink: 0;
+    width: 208rpx;
+    height: 84rpx;
+    border-radius: 20rpx;
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+    font-size: 26rpx;
+    font-weight: 600;
+    line-height: 84rpx;
+    text-align: center;
+}
+
+.send-disabled {
+    background: var(--soft);
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.login-btn {
+    margin-top: 32rpx;
+    box-shadow: 0 16rpx 32rpx var(--shadow-accent);
+}
+
+.login-tip {
+    display: block;
+    margin-top: 24rpx;
+    color: var(--accent);
+    font-size: 25rpx;
+    line-height: 1.6;
+}
+
+.login-error {
+    display: block;
+    margin-top: 20rpx;
+    padding: 16rpx 20rpx;
+    border: 2rpx solid #eccdc2;
+    border-radius: 16rpx;
+    background: #fdf1ec;
+    color: #a2472f;
+    font-size: 25rpx;
+    line-height: 1.6;
+}
+
+.login-note {
+    display: block;
+    margin-top: 24rpx;
+    color: var(--text-muted);
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 40rpx 8rpx 28rpx;
+}
+
+.divider-line {
+    flex: 1;
+    height: 2rpx;
+    background: var(--border);
+}
+
+.divider-text {
+    margin: 0 20rpx;
+    color: var(--text-muted);
+    font-size: 23rpx;
+}
+
+.wechat-btn {
+    display: flex;
+    height: 92rpx;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 2rpx solid var(--accent);
+    border-radius: 24rpx;
+    background: var(--card);
+    color: var(--accent);
+    font-size: 30rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+    line-height: 1.2;
+}
+
+.wechat-note {
+    display: block;
+    margin-top: 20rpx;
+    color: var(--text-muted);
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* 已登录：个人资料 */
+.profile-card {
+    padding: 0;
+}
+
+.profile-head {
+    display: flex;
+    align-items: center;
+    padding: 36rpx 32rpx;
+}
+
+.avatar {
+    flex-shrink: 0;
+    width: 132rpx;
+    height: 132rpx;
+    border-radius: 50%;
+    background: var(--accent-soft);
+}
+
+.avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 52rpx;
+    font-weight: 700;
+}
+
+.profile-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 28rpx;
+    overflow: hidden;
+}
+
+.profile-name {
+    color: var(--text);
+    font-size: 38rpx;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.profile-contact {
+    margin-top: 6rpx;
+    color: var(--text-sub);
+    font-size: 24rpx;
+}
+
+.profile-meta {
+    margin-top: 10rpx;
+    color: var(--secondary);
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.edit-card {
+    margin-top: 24rpx;
+    padding: 32rpx;
+}
+
+.section-title {
+    display: block;
+    margin-bottom: 24rpx;
+    color: var(--text);
+    font-size: 30rpx;
+    font-weight: 700;
+    letter-spacing: 1rpx;
+}
+
+.avatar-row {
+    display: flex;
+    align-items: center;
+    padding-bottom: 28rpx;
+    border-bottom: 2rpx solid var(--divider);
+}
+
+.avatar-btn {
+    flex-shrink: 0;
+    width: 132rpx;
+    height: 132rpx;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: transparent;
+    line-height: normal;
+}
+
+.avatar-btn[disabled] {
+    background: transparent;
+    opacity: 0.7;
+}
+
+.avatar-preview {
+    width: 132rpx;
+    height: 132rpx;
+    border-radius: 50%;
+    background: var(--accent-soft);
+}
+
+.avatar-hint {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 28rpx;
+}
+
+.avatar-hint-title {
+    color: var(--text);
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.avatar-hint-sub {
+    margin-top: 8rpx;
+    color: var(--text-muted);
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.nickname-field {
+    padding-top: 28rpx;
+}
+
+.save-btn {
+    margin-top: 32rpx;
+}
+
+.signout-btn {
+    margin-top: 32rpx;
+}
+
+.local-note {
+    margin-top: 36rpx;
+    padding: 0 16rpx;
+    color: var(--text-muted);
+    font-size: 22rpx;
+    line-height: 1.7;
+    text-align: center;
+}

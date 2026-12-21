@@ -1,0 +1,56 @@
+<view class="page login-page theme-{{theme}}">
+    <theme-picker theme="{{theme}}" bindchange="onThemeChange" />
+
+    <view class="hero">
+        <text class="hero-kicker">MY BOOKSHELF</text>
+        <text class="hero-title">我的</text>
+        <text class="hero-sub">书架的主人</text>
+        <bamboo-deco theme="{{theme}}" />
+    </view>
+
+    <view class="card profile-card">
+        <view class="profile-head">
+            <image wx:if="{{profile.avatarUrl}}" class="avatar" src="{{profile.avatarUrl}}" mode="aspectFill" binderror="onAvatarError" />
+            <view wx:else class="avatar avatar-fallback"><text>{{avatarText}}</text></view>
+            <view class="profile-info">
+                <text class="profile-name">{{displayName}}</text>
+                <text class="profile-meta">书架里已有 {{recordCount}} 本书</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="card edit-card">
+        <text class="section-title">个人资料</text>
+
+        <view class="avatar-row">
+            <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{savingAvatar}}">
+                <image wx:if="{{profile.avatarUrl}}" class="avatar-preview" src="{{profile.avatarUrl}}" mode="aspectFill" binderror="onAvatarError" />
+                <view wx:else class="avatar-preview avatar-fallback"><text>{{avatarText}}</text></view>
+            </button>
+            <view class="avatar-hint">
+                <text class="avatar-hint-title">{{savingAvatar ? '头像保存中…' : '点击更换头像'}}</text>
+                <text class="avatar-hint-sub">可使用微信头像或相册图片，仅保存在这台手机上</text>
+            </view>
+        </view>
+
+        <view class="nickname-field">
+            <text class="field-label">昵称</text>
+            <input
+                class="text-input"
+                type="nickname"
+                maxlength="30"
+                placeholder="点击可使用微信昵称"
+                placeholder-class="input-ph"
+                value="{{profile.nickname}}"
+                bindinput="onNicknameInput"
+                bindblur="onNicknameInput"
+            />
+        </view>
+
+        <button class="primary-btn save-btn" loading="{{savingProfile}}" disabled="{{savingProfile || savingAvatar}}" bindtap="onSaveProfile">保存资料</button>
+    </view>
+
+    <view class="local-note">
+        <text>所有记录和资料都只保存在这台手机的本地存储中，不会上传服务器；更换设备或删除小程序后不会同步。</text>
+    </view>
+</view>

@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/input/input",
+    "pages/stats/stats",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "读痕",
+    "navigationBarBackgroundColor": "#F6F1E7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F1E7",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#9C948A",
+    "selectedColor": "#2F5D50",
+    "backgroundColor": "#FFFDF8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/input/input",
+        "text": "记录",
+        "iconPath": "assets/tab/note.png",
+        "selectedIconPath": "assets/tab/note-active.png"
+      },
+      {
+        "pagePath": "pages/stats/stats",
+        "text": "统计",
+        "iconPath": "assets/tab/chart.png",
+        "selectedIconPath": "assets/tab/chart-active.png"
+      },
+      {
+        "pagePath": "pages/login/login",
+        "text": "我的",
+        "iconPath": "assets/tab/user.png",
+        "selectedIconPath": "assets/tab/user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

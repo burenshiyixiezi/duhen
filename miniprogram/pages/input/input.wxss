@@ -1,0 +1,111 @@
+.input-page {
+    padding-bottom: 120rpx;
+}
+
+.gate-kicker {
+    margin-bottom: 8rpx;
+    color: var(--secondary);
+    font-size: 20rpx;
+    font-weight: 700;
+    letter-spacing: 4rpx;
+}
+
+.gate-card .gate-desc {
+    max-width: 520rpx;
+}
+
+.form-card {
+    padding-top: 4rpx;
+    padding-bottom: 4rpx;
+}
+
+.date-picker {
+    display: flex;
+    height: 84rpx;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24rpx;
+    border: 2rpx solid var(--field-border);
+    border-radius: 20rpx;
+    background: var(--field-bg);
+}
+
+.date-value {
+    color: var(--text);
+    font-size: 30rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+}
+
+.date-arrow {
+    color: var(--text-muted);
+    font-size: 30rpx;
+}
+
+.counter {
+    margin-bottom: 18rpx;
+    color: var(--text-muted);
+    font-size: 22rpx;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1rpx;
+}
+
+.counter-full {
+    color: #b5543f;
+    font-weight: 600;
+}
+
+.comment-box {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 220rpx;
+    padding: 22rpx 24rpx;
+    border: 2rpx solid var(--field-border);
+    border-radius: 20rpx;
+    background: var(--field-bg);
+    color: var(--text);
+    font-size: 30rpx;
+    line-height: 1.6;
+}
+
+.loading-text {
+    margin-left: 16rpx;
+}
+
+.form-error {
+    margin: 24rpx 8rpx 0;
+    padding: 20rpx 24rpx;
+    border: 2rpx solid #eccdc2;
+    border-radius: 20rpx;
+    background: #fdf1ec;
+    color: #a2472f;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.submit-btn {
+    margin-top: 40rpx;
+    box-shadow: 0 16rpx 32rpx var(--shadow-accent);
+}
+
+.delete-btn {
+    margin-top: 24rpx;
+}
+
+.cancel-link {
+    margin-top: 28rpx;
+    color: var(--text-sub);
+    font-size: 26rpx;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 8rpx;
+}
+
+.foot-link {
+    margin-top: 32rpx;
+    padding: 0 24rpx;
+    color: var(--text-muted);
+    font-size: 24rpx;
+    line-height: 1.7;
+    text-align: center;
+}

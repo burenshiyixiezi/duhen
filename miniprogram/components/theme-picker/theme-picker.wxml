@@ -1,0 +1,31 @@
+<view class="tp-root tp-{{theme}}">
+    <view wx:if="{{open}}" class="tp-mask" bindtap="onClose" catchtouchmove="noop"></view>
+
+    <view
+        class="tp-btn {{open ? 'tp-btn-on' : ''}}"
+        catchtap="onToggle"
+        aria-role="button"
+        aria-label="切换配色主题"
+    >
+        <image class="tp-icon" src="/assets/icons/paint-{{theme}}.png" mode="aspectFit" />
+    </view>
+
+    <view wx:if="{{open}}" class="tp-menu">
+        <text class="tp-menu-title">切换配色</text>
+        <view class="tp-options">
+            <view
+                wx:for="{{themes}}"
+                wx:key="key"
+                class="tp-option {{theme === item.key ? 'tp-option-on' : ''}}"
+                data-key="{{item.key}}"
+                catchtap="onPick"
+            >
+                <view class="tp-dot" style="background: {{item.preview}}; border-color: {{item.swatch}};">
+                    <view class="tp-dot-inner" style="background: {{item.swatch}};"></view>
+                </view>
+                <text class="tp-name">{{item.name}}</text>
+                <text class="tp-tag">{{item.style}}</text>
+            </view>
+        </view>
+    </view>
+</view>
