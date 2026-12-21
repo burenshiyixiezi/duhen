@@ -66,27 +66,29 @@ python -m http.server 8000
 你选择的文件夹/
 └─ 读痕/                       ← 自动创建（如果选的文件夹本身就叫「读痕」，则直接放在里面）
    ├─ 使用说明.md               ← 字段说明，不会被当成记录
-   ├─ 2026-12-21 长夜余火.md
-   └─ 2026-12-20 海边小镇的夏天.md
+   ├─ 2026-12-21 红楼梦.md
+   ├─ 2026-12-20 西游记.md
+   ├─ 2026-12-19 三国演义.md
+   └─ 2026-12-18 水浒传.md
 ```
 
-一个记录文件长这样（`sample-vault/读痕/` 里有现成的示例，可以直接用 Obsidian 打开 `sample-vault/` 看看）：
+一个记录文件长这样（`sample-vault/读痕/` 里有四大名著的 4 条示例记录，可以直接用 Obsidian 打开 `sample-vault/` 看看）：
 
 ```markdown
 ---
 id: "1"
-book_title: "长夜余火"
-book_type: "同人文"
-orientation: "bl"
+book_title: "红楼梦"
+book_type: "小说"
+orientation: "无cp"
 progress: "完结读完"
 rating: "神文"
 read_date: "2026-12-21"
 created_at: "2026-12-21T10:00:00.000Z"
 updated_at: "2026-12-21T10:00:00.000Z"
-tags: [读痕, 同人文, bl, 完结读完, 神文]
+tags: [读痕, 小说, 无cp, 完结读完, 神文]
 ---
 
-熬夜看完的，后劲很大。
+重读了一遍，还是最爱大观园里那些细碎日常。
 ```
 
 ### 怎么用
