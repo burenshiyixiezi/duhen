@@ -379,6 +379,27 @@ a {
     color: var(--text-sub);
 }
 
+.vault-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--accent-soft-text);
+    background: var(--accent-soft);
+    border-color: transparent;
+}
+
+.vault-banner .link-btn {
+    color: var(--accent-soft-text);
+    font-weight: 600;
+}
+
 .edit-banner {
     display: flex;
     align-items: center;
@@ -1131,6 +1152,41 @@ a {
     font-size: 12px;
     line-height: 1.7;
     text-align: center;
+}
+
+/* 仓库（Obsidian 风格）卡片 */
+.vault-card {
+    padding: 16px 18px 16px;
+}
+
+.vault-status {
+    margin: 4px 0 6px;
+    color: var(--text-body);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.vault-error {
+    color: #b5543f;
+}
+
+.vault-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.vault-actions .primary-btn,
+.vault-actions .ghost-btn {
+    flex: 1 1 132px;
+    width: auto;
+    height: 42px;
+    margin-top: 0;
+    padding: 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
 }
 
 .card + .card {

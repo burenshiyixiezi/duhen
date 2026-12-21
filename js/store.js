@@ -49,12 +49,18 @@ function pickFields(payload) {
     return row;
 }
 
-function sortRecords(rows) {
+// 记录日期倒序、同日按 id 倒序；id 不是数字时（仓库里手写的笔记）按字符串倒序
+export function sortRecords(rows) {
     return rows.slice().sort((a, b) => {
         if (a.read_date !== b.read_date) {
             return a.read_date < b.read_date ? 1 : -1;
         }
-        return Number(b.id) - Number(a.id);
+        const na = Number(a.id);
+        const nb = Number(b.id);
+        if (isFinite(na) && isFinite(nb) && na !== nb) return nb - na;
+        const sa = String(a.id);
+        const sb = String(b.id);
+        return sa < sb ? 1 : sa > sb ? -1 : 0;
     });
 }
 

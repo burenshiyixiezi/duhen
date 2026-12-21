@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f6f1e7">
-    <meta name="description" content="读痕：随手记录读过的每一本书，按日、周、月、年度统计，筛选后一键导出 Excel。纯本地运行，数据存在浏览器里。">
+    <meta name="description" content="读痕：随手记录读过的每一本书，按日、周、月、年度统计，筛选后一键导出 Excel。可把记录存成本地 Markdown 仓库，像 Obsidian 一样用文件夹管理。">
     <title>读痕 · 读书记录与统计</title>
     <link rel="icon" href="assets/icon.png">
     <link rel="apple-touch-icon" href="assets/icon.png">
@@ -44,12 +44,17 @@
         或使用 VS Code 的 Live Server 打开。
     </div>
 
+    <div class="card notice-card vault-banner" id="vaultBanner" hidden>
+        <span id="vaultBannerText"></span>
+        <button type="button" class="link-btn" id="vaultBannerBtn">重新连接</button>
+    </div>
+
     <!-- ===================== 记录 ===================== -->
     <section class="view" id="view-record" role="tabpanel" aria-label="记录">
         <div class="hero">
             <span class="hero-kicker">READING NOTE</span>
             <h1 class="hero-title">记一笔</h1>
-            <p class="hero-sub">你的读痕记录会保存在本机浏览器里，换设备前记得导出备份。</p>
+            <p class="hero-sub" id="heroSub">你的读痕记录会保存在本机浏览器里，换设备前记得导出备份。</p>
         </div>
 
         <div class="edit-banner" id="editBanner" hidden>
@@ -186,6 +191,20 @@
             <button type="button" class="primary-btn" id="saveProfileBtn">保存资料</button>
         </div>
 
+        <div class="card vault-card" id="vaultCard">
+            <h2 class="section-title">仓库 · Obsidian 风格</h2>
+            <p class="vault-status" id="vaultStatus">还没有连接仓库，记录只保存在浏览器里。</p>
+            <p class="field-hint">选一个本地文件夹作为仓库：每条记录会写成一个带 YAML 头的 Markdown 文件，可以直接用 Obsidian 打开这个文件夹。需要桌面版 Chrome / Edge。</p>
+            <p class="vault-status vault-error" id="vaultUnsupported" hidden>当前浏览器不支持读写本地文件夹，记录只能保存在浏览器里。换桌面版 Chrome 或 Edge 再试。</p>
+            <div class="vault-actions">
+                <button type="button" class="primary-btn" id="vaultConnectBtn">选择文件夹</button>
+                <button type="button" class="primary-btn" id="vaultReconnectBtn" hidden>重新连接仓库</button>
+                <button type="button" class="ghost-btn" id="vaultRefreshBtn" hidden>刷新</button>
+                <button type="button" class="ghost-btn" id="vaultImportBtn" hidden>导入浏览器里的记录</button>
+                <button type="button" class="ghost-btn danger" id="vaultDisconnectBtn" hidden>断开仓库</button>
+            </div>
+        </div>
+
         <div class="card data-card">
             <h2 class="section-title">数据</h2>
             <p class="data-text" id="dataText">共 0 条记录，保存在这台设备的浏览器里。</p>
@@ -193,7 +212,7 @@
             <button type="button" class="ghost-btn danger" id="clearAllBtn">清空全部记录</button>
         </div>
 
-        <p class="local-note">数据只保存在这台设备的浏览器里，换设备或清除浏览器数据会丢失。记得定期导出备份。</p>
+        <p class="local-note" id="localNote">数据只保存在这台设备的浏览器里，换设备或清除浏览器数据会丢失。记得定期导出备份。</p>
     </section>
 </main>
 

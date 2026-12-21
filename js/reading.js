@@ -87,7 +87,12 @@ export function filterRecords(records, period, anchorStr, progressFilter) {
         })
         .sort((a, b) => {
             if (a.read_date !== b.read_date) return a.read_date < b.read_date ? 1 : -1;
-            return Number(b.id) - Number(a.id);
+            const na = Number(a.id);
+            const nb = Number(b.id);
+            if (isFinite(na) && isFinite(nb) && na !== nb) return nb - na;
+            const sa = String(a.id);
+            const sb = String(b.id);
+            return sa < sb ? 1 : sa > sb ? -1 : 0;
         });
     return { range, list };
 }

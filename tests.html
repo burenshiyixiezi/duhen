@@ -78,7 +78,7 @@
 <main>
     <header>
         <h1>逻辑测试</h1>
-        <p class="sub">验证 <code>js/date.js</code> 与 <code>js/reading.js</code>：日期区间、翻页、校验、筛选排序、汇总、导出列。</p>
+        <p class="sub">验证 <code>js/date.js</code>、<code>js/reading.js</code> 与 <code>js/vault.js</code>：日期区间、翻页、校验、筛选排序、汇总、导出列，以及仓库模式下的 Markdown 读写。</p>
         <div id="summary" class="summary">正在运行……</div>
     </header>
     <div id="groups"></div>
@@ -88,6 +88,7 @@
 <script type="module">
 import * as D from './js/date.js';
 import * as R from './js/reading.js';
+import * as V from './js/vault.js';
 
 // ---------- 极简测试框架 ----------
 const groups = [];
@@ -127,6 +128,12 @@ function deepEqual(actual, expected, hint) {
     const b = JSON.stringify(expected);
     if (a !== b) {
         throw new Error((hint ? hint + '：' : '') + '期望 ' + b + '，实际 ' + a);
+    }
+}
+
+function ok(cond, hint) {
+    if (!cond) {
+        throw new Error(hint || '断言不成立');
     }
 }
 
@@ -358,6 +365,108 @@ group('筛选、排序、汇总', () => {
 
     test('空列表汇总全为 0', () => {
         deepEqual(R.summarize([]), { total: 0, finished: 0, following: 0, abandoned: 0 });
+    });
+});
+
+// ---------- 仓库模式（Markdown 仓库） ----------
+group('仓库模式：Markdown 读写', () => {
+    const sample = {
+        id: 7,
+        book_title: '长夜余火',
+        book_type: '同人文',
+        orientation: 'bl',
+        progress: '完结读完',
+        rating: '神文',
+        comment: '很好看\n第二行，带 "引号"',
+        read_date: '2026-12-21',
+        created_at: '2026-12-21T10:00:00.000Z',
+        updated_at: '2026-12-21T11:00:00.000Z',
+    };
+
+    test('文件名：去掉非法字符、限制长度、空书名兜底', () => {
+        equal(V.sanitizeFileName('长夜/余火: "上" * ? < > |'), '长夜 余火 上');
+        equal(V.sanitizeFileName('  .隐藏.  '), '隐藏');
+        equal(V.sanitizeFileName(''), '未命名');
+        equal(V.sanitizeFileName('书'.repeat(80)).length, 60);
+    });
+
+    test('文件名：记录日期 + 书名，无日期用「未定日期」', () => {
+        equal(V.baseFileName({ read_date: '2026-12-21', book_title: '长夜余火' }), '2026-12-21 长夜余火');
+        equal(V.baseFileName({ read_date: '', book_title: '无日期' }), '未定日期 无日期');
+    });
+
+    test('生成后再解析：字段、正文、标签完整往返', () => {
+        const text = V.buildNote(sample);
+        ok(text.indexOf('---\n') === 0, '以 frontmatter 开头');
+        ok(text.indexOf('tags: [读痕, 同人文, bl, 完结读完, 神文]') > 0, '自动生成标签');
+        const note = V.parseNote(text);
+        equal(note.fields.book_title, '长夜余火');
+        equal(note.fields.read_date, '2026-12-21');
+        equal(note.body, '很好看\n第二行，带 "引号"');
+        deepEqual(V.recordFromNote('2026-12-21 长夜余火.md', note), sample);
+    });
+
+    test('空评论：正文为空，不写多余空行', () => {
+        const note = V.parseNote(V.buildNote({ book_title: '空评', read_date: '2026-12-01', comment: '' }));
+        equal(note.body, '');
+        equal(V.recordFromNote('x.md', note).comment, '');
+    });
+
+    test('书名带冒号、引号、反斜杠也能往返', () => {
+        const title = '副标题: "引号" 与 \\ 反斜杠';
+        const note = V.parseNote(V.buildNote({ book_title: title, read_date: '2026-12-02', comment: 'a' }));
+        equal(note.fields.book_title, title);
+    });
+
+    test('兼容 Obsidian 手写：无引号/单引号、CRLF、未知属性保留、旧 tags 块剔除', () => {
+        const manual = [
+            '---',
+            'book_title: 手写笔记',
+            "progress: '连载追更'",
+            'read_date: 2026-12-10',
+            'aliases:',
+            '  - 别名一',
+            'tags:',
+            '  - 我的标签',
+            'custom_note: "保留我"',
+            '---',
+            '',
+            '在 Obsidian 里写的读后感',
+            '',
+        ].join('\r\n');
+        const note = V.parseNote(manual);
+        equal(note.fields.book_title, '手写笔记');
+        equal(note.fields.progress, '连载追更');
+        equal(note.body, '在 Obsidian 里写的读后感');
+        ok(note.extra.indexOf('aliases:') >= 0 && note.extra.indexOf('  - 别名一') >= 0, '未知属性原样保留');
+        ok(note.extra.indexOf('custom_note: "保留我"') >= 0, '自定义属性保留');
+        ok(!note.extra.some((line) => line.indexOf('我的标签') >= 0), '旧 tags 块不保留');
+        const rebuilt = V.buildNote(V.recordFromNote('手写笔记.md', note), note.extra);
+        ok(rebuilt.indexOf('aliases:') > 0 && rebuilt.indexOf('我的标签') < 0, '重建后保留未知属性、不残留旧标签');
+    });
+
+    test('没有数字 id 的笔记：用文件名当临时 id', () => {
+        const note = V.parseNote('---\nbook_title: 手写笔记\nread_date: 2026-12-10\n---\n正文');
+        equal(V.recordFromNote('手写笔记.md', note).id, 'file:手写笔记.md');
+    });
+
+    test('不算记录的文件：缺字段、无 frontmatter、没闭合', () => {
+        equal(V.recordFromNote('a.md', V.parseNote('---\nbook_title: 无日期\n---\n')), null);
+        equal(V.recordFromNote('a.md', V.parseNote('---\nread_date: 2026-12-01\n---\n')), null);
+        equal(V.parseNote('普通笔记'), null);
+        equal(V.parseNote('---\nbook_title: 没闭合\n'), null);
+    });
+
+    test('说明文件不会被当成读书记录', () => {
+        const guide = V.buildGuide();
+        ok(guide.indexOf('# 读痕') === 0, '说明文件是普通 Markdown');
+        equal(V.parseNote(guide), null);
+    });
+
+    test('标签规则：读痕 + 类型/性向/进度/评价，去重并清掉非法字符', () => {
+        deepEqual(V.buildTags({ book_type: '同人文', orientation: '无cp', progress: '完结读完', rating: '推荐' }), ['读痕', '同人文', '无cp', '完结读完', '推荐']);
+        deepEqual(V.buildTags({ book_type: '带 空格', rating: 'a,b' }), ['读痕', '带-空格', 'a-b']);
+        deepEqual(V.buildTags({}), ['读痕']);
     });
 });
 
